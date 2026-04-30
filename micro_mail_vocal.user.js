@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Modulr - Ecriture d email par prise de note vocale
 // @namespace    https://github.com/BiggerThanTheMall/classer_mail_fiche_recentes
-// @version      3.1.0
+// @version      3.1.1
 // @description  Permet de parler oralement pour ecrire un email.
 // @author       BiggerThanTheMall
 // @match        https://courtage.modulr.fr/fr/scripts/documents/documents_send.php*
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/BiggerThanTheMall/ecriture_mail_reconnaissance_vocale/main/micro_mail_vocal.user.js
-// @downloadURL  https://raw.githubusercontent.com/BiggerThanTheMall/classer_mail_fiche_recentes/main/micro_mail_vocal.user.js
+// @downloadURL  https://raw.githubusercontent.com/BiggerThanTheMall/ecriture_mail_reconnaissance_vocale/main/micro_mail_vocal.user.js
 // ==/UserScript==
 
 (function() {
