@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Modulr - Ecriture d email par prise de note vocale
 // @namespace    https://github.com/BiggerThanTheMall/classer_mail_fiche_recentes
-// @version      3.1.1
+// @version      3.1.2
 // @description  Permet de parler oralement pour ecrire un email.
 // @author       BiggerThanTheMall
 // @match        https://courtage.modulr.fr/fr/scripts/documents/documents_send.php*
@@ -44,35 +44,21 @@
         const wrapper = document.createElement('div');
         wrapper.id = 'vocal-mail-wrapper';
 
-        // Style calqué sur le champ "Sujet"
-        wrapper.style.cssText = `
-            background: #fff;
-            border: 1px solid #ccc;
-            padding: 5px 10px;
-            margin-bottom: 10px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-family: Arial, sans-serif;
-            box-sizing: border-box;
-            width: 100%;
-            height: 40px;
-            box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
-        `;
-
+        wrapper.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;max-width:100%;font-family:inherit';
         wrapper.innerHTML = `
-            <button type="button" id="v-start" style="background:#28a745; color:white; border:none; padding:4px 10px; border-radius:3px; cursor:pointer; font-weight:bold; font-size:12px;">🎤 DICTÉE</button>
-            <button type="button" id="v-stop" style="display:none; background:#dc3545; color:white; border:none; padding:4px 10px; border-radius:3px; cursor:pointer; font-weight:bold; font-size:12px;">🛑 STOP</button>
-            <div id="v-preview" style="color:#333; font-size:13px; flex-grow:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
-                <span style="color:#999;">En attente...</span>
-            </div>
+            <button type="button" class="ui_button" id="v-start"><span class="fa fa-microphone" aria-hidden="true"></span>Dictée</button>
+            <button type="button" class="ui_button" id="v-stop" style="display:none"><span class="fa fa-stop" aria-hidden="true"></span>Arrêter</button>
+            <div id="v-preview" role="status" style="color:var(--mdr-color-text-muted,#56616e);font-size:12px;flex:1 1 120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Prêt pour la dictée</div>
         `;
 
         target.parentNode.insertBefore(wrapper, target);
 
         const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
-        if (!SpeechRecognition) return;
+        if (!SpeechRecognition) {
+            wrapper.querySelector('#v-start').disabled = true;
+            wrapper.querySelector('#v-preview').textContent = 'Dictée indisponible sur ce navigateur';
+            return;
+        }
 
         const recognition = new SpeechRecognition();
         recognition.lang = 'fr-FR';
@@ -87,14 +73,14 @@
             e.preventDefault();
             recognition.start();
             startBtn.style.display = 'none';
-            stopBtn.style.display = 'inline-block';
+            stopBtn.style.display = '';
             preview.innerHTML = "<i>Initialisation...</i>";
         };
 
         stopBtn.onclick = (e) => {
             e.preventDefault();
             recognition.stop();
-            startBtn.style.display = 'inline-block';
+            startBtn.style.display = '';
             stopBtn.style.display = 'none';
             preview.innerHTML = "<span style='color:#28a745;'>Prêt.</span>";
         };
@@ -106,10 +92,10 @@
                 if (event.results[i].isFinal) {
                     // C'est ici qu'on insère le texte final dans l'éditeur
                     insertIntoEditor(transcript);
-                    preview.innerHTML = `<span style="color:#28a745;">✔ ${transcript}</span>`;
+                    preview.textContent = '✓ ' + transcript;
                 } else {
                     interimTranscript = transcript;
-                    preview.innerHTML = `<span style="color:#666;">En cours : ${interimTranscript}</span>`;
+                    preview.textContent = interimTranscript;
                 }
             }
         };
@@ -118,9 +104,19 @@
              preview.innerHTML = "<span style='color:red;'>ÉCOUTE ACTIVE...</span>";
         };
 
-        recognition.onerror = () => stopBtn.click();
+        recognition.onend = () => {
+            startBtn.style.display = '';
+            stopBtn.style.display = 'none';
+            preview.textContent = 'Dictée terminée';
+        };
+        recognition.onerror = () => {
+            startBtn.style.display = '';
+            stopBtn.style.display = 'none';
+            preview.textContent = 'Dictée interrompue';
+        };
     }
 
+    injectInterface();
     const observer = new MutationObserver(() => injectInterface());
     observer.observe(document.body, { childList: true, subtree: true });
 
